@@ -131,7 +131,8 @@
   function loadVoices() { voices = synth ? synth.getVoices() : []; updateVoiceInfo(); }
   if (synth) { loadVoices(); synth.addEventListener?.("voiceschanged", loadVoices); }
 
-  const findVoice = (lang) => voices.find((v) => v.lang.toLowerCase().startsWith(lang === "bn" ? "bn" : "en"));
+
+  function findVoice(lang) { return voices.find((v) => v.lang.toLowerCase().startsWith(lang === "bn" ? "bn" : "en")); }
 
   function updateVoiceInfo() {
     const info = $("#voice-info");
