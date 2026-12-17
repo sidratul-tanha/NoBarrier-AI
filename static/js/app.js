@@ -20,14 +20,14 @@
     return e;
   }
 
-  // function showMsg(container, kind, msg) {
-  //   clearMsg(container);
-  //   const a = el("div", `alert ${kind}`, msg);
-  //   a.setAttribute("role", kind === "error" ? "alert" : "status");
-  //   a.dataset.msg = "1";
-  //   container.appendChild(a);
-  //   if (kind === "error") announce("Error: " + msg);
-  // }
+  function showMsg(container, kind, msg) {
+    clearMsg(container);
+    const a = el("div", `alert ${kind}`, msg);
+    a.setAttribute("role", kind === "error" ? "alert" : "status");
+    a.dataset.msg = "1";
+    container.appendChild(a);
+    if (kind === "error") announce("Error: " + msg);
+  }
   function clearMsg(container) { $$("[data-msg]", container).forEach((n) => n.remove()); }
 
   async function withBusy(btn, fn) {
