@@ -1,0 +1,26 @@
+# Render Blueprint: hosted demo (Gemini cloud features only; local Gemma needs your own computer).
+services:
+  - type: web
+    name: nobarrier-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-deploy.txt
+    startCommand: waitress-serve --listen=0.0.0.0:$PORT --threads=4 app:app
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: HOSTED
+        value: "true"
+      - key: GEMINI_API_KEY
+        sync: false          # you paste this in the Render dashboard; never commit it
+      - key: GEMINI_TEXT_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_AUDIO_MODEL
+        value: gemini-3.8-flash
+      - key: GEMINI_TTS_MODEL
+        value: gemini-3.8-flash-tts
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-3.5-flash-lite
+      - key: RATE_LIMIT_PER_MIN
+        value: "20"

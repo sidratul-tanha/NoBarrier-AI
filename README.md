@@ -95,8 +95,14 @@ copy .env.example .env
 | `OLLAMA_MODEL` | `gemma3:1b` | Any installed Gemma model |
 | `OLLAMA_NUM_CTX` | `2048` | A small context keeps RAM use low |
 | `APP_HOST` / `APP_PORT` | `127.0.0.1` / `5000` | Bound to localhost by default |
+| `HOSTED` / `RATE_LIMIT_PER_MIN` | off / `20` | Hosted demo mode and per-IP limit on cloud endpoints |
 
 Model ids can be changed without code edits. Open `/api/health?deep=1` to check that the configured Gemini models exist for your key.
+
+### Hosted demo
+
+A Gemini-only version can be deployed to Render. See [docs/deploy.md](docs/deploy.md). Local Gemma and Smart SMS
+need your own computer, so the hosted app says they are unavailable.
 
 ## 6. API
 
@@ -137,7 +143,7 @@ All endpoints return JSON `{ "ok": true, ... }` or `{ "ok": false, "error": "...
 ## 9. Tests
 
 ```
-.venv\Scripts\python -m pytest -q tests            # 21 automated tests (AI calls mocked)
+.venv\Scripts\python -m pytest -q tests            # 24 automated tests (AI calls mocked)
 .venv\Scripts\python tests\integration_check.py    # live Ollama test cases
 .venv\Scripts\python tests\integration_check.py --cloud   # also live Gemini
 ```

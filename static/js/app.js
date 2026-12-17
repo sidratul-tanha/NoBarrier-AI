@@ -108,10 +108,17 @@
   }));
 
   // ------------------------------------------------------------------ health
+  let hosted = false;
   async function health() {
     try {
       const h = await api("/api/health");
-      setPill("#pill-local", h.ollama.available, h.ollama.available ? h.ollama.model : "offline", h.ollama.reason);
+      if (h.hosted && !hosted) {
+        hosted = true;
+        $("#hosted-note").hidden = false;
+        $('input[name="tr-engine"][value="cloud"]').checked = true;   // no local AI on a server
+        $("#tr-consent").hidden = false;
+      }
+      setPill("#pill-local", h.ollama.available, h.ollama.available ? h.ollama.model : (h.hosted ? "your computer only" : "offline"), h.ollama.reason);
       setPill("#pill-cloud", h.gemini.available, h.gemini.available ? "ready" : "no key", h.gemini.reason);
     } catch {
       setPill("#pill-local", false, "server down"); setPill("#pill-cloud", false, "server down");
@@ -479,7 +486,8 @@
     const goal = $('input[name="goal"]:checked').value;
     announce("Adapting your message. Please wait.");
     try {
-      const r = await postJSON("/api/adapt", { text, goal, engine: "local" });
+      if (hosted && !cloudConsent) { showMsg(panel, "error", "Tick a cloud consent box first (in Speak to Text or Translate): the hosted demo uses Gemini."); return; }
+      const r = await postJSON("/api/adapt", { text, goal, engine: hosted ? "cloud" : "local", consent: cloudConsent });
       out.hidden = false; out.replaceChildren();
       const steps = el("ol", "steps"); steps.setAttribute("aria-label", "Steps the engine ran");
       steps.appendChild(el("li", "", `Input (${langName(r.metrics.original_language)})`));

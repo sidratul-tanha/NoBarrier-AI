@@ -227,3 +227,32 @@ def test_service_error_never_leaks_exception_text(client):
     with mock.patch("services.simplification.simplify", side_effect=RuntimeError("db password=123")):
         r = client.post("/api/simplify", json={"message": "hello"})
     assert r.status_code == 500 and "password" not in r.get_data(as_text=True)
+
+
+# ------------------------------------------------------------ hosted mode and rate limit
+def test_hosted_mode_blocks_local_ai_with_clear_message(client, no_cloud):
+    with mock.patch.object(ollama_service.Config, "HOSTED", True):
+        r = client.post("/api/simplify", json={"message": TELECOM})
+        h = client.get("/api/health").get_json()
+    assert r.status_code == 503 and r.get_json()["code"] == "local_unavailable"
+    assert "your own computer" in r.get_json()["error"]
+    assert h["hosted"] is True and h["ollama"]["available"] is False
+    assert not no_cloud.called          # blocked locally, never rerouted to the cloud
+
+
+def test_cloud_rate_limit(client):
+    app_module._hits.clear()
+    with mock.patch.object(app_module.Config, "RATE_LIMIT_PER_MIN", 3), \
+            mock.patch.object(gemini_service, "generate_json", return_value={"translation": "ঠিক আছে 1"}):
+        codes = [client.post("/api/translate", json={"text": "Hi 1", "engine": "cloud", "consent": True}).status_code
+                 for _ in range(5)]
+    app_module._hits.clear()
+    assert codes == [200, 200, 200, 429, 429]
+
+
+def test_local_routes_are_not_rate_limited(client):
+    app_module._hits.clear()
+    with mock.patch.object(app_module.Config, "RATE_LIMIT_PER_MIN", 1), \
+            mock.patch.object(ollama_service, "chat_json", return_value={"translation": "ঠিক আছে"}):
+        codes = [client.post("/api/translate", json={"text": "Hi"}).status_code for _ in range(4)]
+    assert codes == [200] * 4

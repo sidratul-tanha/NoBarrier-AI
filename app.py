@@ -1,9 +1,12 @@
 """NoBarrier-AI: Flask backend. Different Abilities. One Connection."""
 import logging
+import threading
 import time
+from collections import defaultdict, deque
 
 from flask import Flask, Response, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
 from services import ServiceError, gemini_service, ollama_service
@@ -15,6 +18,26 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = Config.MAX_AUDIO_BYTES + 512 * 1024
+if Config.HOSTED:  # behind the host's HTTPS proxy: trust one hop so client IPs are real
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+_hits: dict[str, deque] = defaultdict(deque)
+_hits_lock = threading.Lock()
+
+
+def _rate_limit() -> None:
+    """Sliding 60 s window per IP for endpoints that spend the owner's Gemini quota."""
+    limit = Config.RATE_LIMIT_PER_MIN
+    if limit <= 0:
+        return
+    now = time.monotonic()
+    with _hits_lock:
+        q = _hits[request.remote_addr or "?"]
+        while q and now - q[0] > 60:
+            q.popleft()
+        if len(q) >= limit:
+            raise ServiceError("Too many cloud requests. Please wait a minute and try again.", 429, "rate_limited")
+        q.append(now)
 
 
 def ok(payload: dict, started: float):
@@ -87,7 +110,8 @@ def health():
                    "tts": Config.GEMINI_TTS_MODEL},
         "checked": False,
     }
-    return jsonify({"ok": True, "app": "NoBarrier-AI", "gemini": gem, "ollama": ollama_service.health()})
+    return jsonify({"ok": True, "app": "NoBarrier-AI", "hosted": Config.HOSTED, "gemini": gem,
+                    "ollama": ollama_service.health()})
 
 
 # ---------------------------------------------------------------- module 01
@@ -95,6 +119,7 @@ def health():
 def api_transcribe():
     t0 = time.perf_counter()
     _require_consent(request.form.get("consent"))
+    _rate_limit()
     f = request.files.get("audio")
     if f is None:
         raise ServiceError("No audio file received.", 400, "empty_audio")
@@ -110,6 +135,7 @@ def api_transcribe():
 def api_tts():
     data = _json_body()
     _require_consent(data.get("consent"))
+    _rate_limit()
     text = _text(data, limit=Config.MAX_TTS_CHARS)
     wav = gemini_service.synthesize_speech(text)
     return Response(wav, mimetype="audio/wav", headers={"Cache-Control": "no-store"})
@@ -133,6 +159,7 @@ def api_translate():
     engine = data.get("engine", "local")
     if engine == "cloud":
         _require_consent(data.get("consent"))
+        _rate_limit()
     result = translation.translate(_text(data), data.get("style", "simple"), engine)
     return ok(result, t0)
 
@@ -150,6 +177,7 @@ def api_adapt():
     engine = data.get("engine", "local")
     if engine == "cloud":
         _require_consent(data.get("consent"))
+        _rate_limit()
 
     steps = plan_adaptation(original, goal)
     trace, current, extra = [], original, {}

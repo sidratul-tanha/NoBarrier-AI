@@ -14,8 +14,14 @@ from services import ServiceError
 log = logging.getLogger(__name__)
 
 
+HOSTED_MSG = ("Local AI (Gemma) runs only on your own computer, so it is not available in this hosted demo. "
+              "Use the cloud options, or run NoBarrier-AI locally for private processing.")
+
+
 def chat_json(system: str, user: str) -> dict:
     """Send one chat turn to the local Gemma model and return its JSON object answer."""
+    if Config.HOSTED:
+        raise ServiceError(HOSTED_MSG, 503, "local_unavailable")
     payload = {
         "model": Config.OLLAMA_MODEL,
         "stream": False,
@@ -73,6 +79,8 @@ def parse_json_loose(text: str) -> dict:
 
 
 def health() -> dict:
+    if Config.HOSTED:
+        return {"available": False, "model": Config.OLLAMA_MODEL, "reason": HOSTED_MSG}
     try:
         r = requests.get(f"{Config.OLLAMA_BASE_URL}/api/tags", timeout=3)
         r.raise_for_status()

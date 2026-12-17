@@ -32,6 +32,10 @@ class Config:
     # Small context keeps RAM use low (SMS are short); model default (32k) needs far more memory.
     OLLAMA_NUM_CTX = _int("OLLAMA_NUM_CTX", 2048)
 
+    # Hosted demo mode: no local AI exists on a remote server, and public cloud endpoints are rate limited.
+    HOSTED = os.getenv("HOSTED", "").strip().lower() in ("1", "true", "yes")
+    RATE_LIMIT_PER_MIN = _int("RATE_LIMIT_PER_MIN", 20)  # per IP, cloud endpoints only
+
     # App
     APP_HOST = os.getenv("APP_HOST", "127.0.0.1")  # localhost by default (privacy)
     APP_PORT = _int("APP_PORT", 5000)
