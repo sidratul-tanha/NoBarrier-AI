@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NoBarrier-AI · Different Abilities. One Connection.</title>
+  <meta name="description" content="Accessible, bandwidth-efficient communication: speech to text, text to speech, SMS simplification and English to Bengali translation.">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1f3a'/%3E%3Cpath d='M9 16a7 7 0 0 1 14 0M12 16a4 4 0 0 1 8 0' stroke='%2314b8a6' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='17' r='2' fill='%2314b8a6'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content · মূল অংশে যান</a>
+
+<!-- Screen-reader announcements -->
+<div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#home" data-nav="home" aria-label="NoBarrier-AI home">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M9 16a7 7 0 0 1 14 0M12 16a4 4 0 0 1 8 0"/><circle cx="16" cy="17" r="2"/></svg>
+      <span><strong>NoBarrier</strong>-AI</span>
+    </a>
+    <div class="status" role="group" aria-label="AI service status">
+      <span class="pill" id="pill-local" title="Local AI status"><span class="dot" aria-hidden="true"></span><span class="pill-label">Local Gemma</span> <span class="pill-state">checking…</span></span>
+      <span class="pill" id="pill-cloud" title="Cloud AI status"><span class="dot" aria-hidden="true"></span><span class="pill-label">Cloud Gemini</span> <span class="pill-state">checking…</span></span>
+    </div>
+    <button class="btn ghost" id="open-settings" aria-haspopup="dialog" aria-controls="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      <span>Settings · সেটিংস</span>
+    </button>
+  </div>
+</header>
+
+<main id="main" class="wrap" tabindex="-1">
+
+  <!-- ============ HOME ============ -->
+  <section id="view-home" class="view" aria-labelledby="home-title">
+    <div class="hero">
+      <p class="eyebrow">Telecommunication · Accessibility · Bangla-first</p>
+      <h1 id="home-title">Different Abilities. <span class="accent">One Connection.</span></h1>
+      <p class="lead">NoBarrier-AI turns speech, text and complex telecom or emergency messages into the form <em>you</em> can use: readable text, spoken audio, simple Bengali or a short alert. Choose how you want to send and receive. You never have to say why.</p>
+      <p class="lead bn" lang="bn">কথা, লেখা আর জটিল বার্তাকে আপনার সুবিধামতো রূপে বদলে দেয়: পড়ার লেখা, শোনার কথা, সহজ বাংলা।</p>
+    </div>
+
+    <nav class="cards" aria-label="Features">
+      <button class="card" data-nav="stt">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></span>
+        <span class="card-title">Speak to Text</span>
+        <span class="card-bn" lang="bn">কথা থেকে লেখা</span>
+        <span class="card-desc">Record or upload a voice clip and read it as text.</span>
+        <span class="tag cloud">Cloud · Gemini</span>
+      </button>
+      <button class="card" data-nav="tts">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span>
+        <span class="card-title">Text to Voice</span>
+        <span class="card-bn" lang="bn">লেখা থেকে কথা</span>
+        <span class="card-desc">Type, or tap a quick phrase, and let the device speak.</span>
+        <span class="tag local">On device</span>
+      </button>
+      <button class="card" data-nav="sms">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span>
+        <span class="card-title">Smart SMS</span>
+        <span class="card-bn" lang="bn">সহজ বার্তা</span>
+        <span class="card-desc">Simplify telecom &amp; emergency messages. Measure bytes saved.</span>
+        <span class="tag local">Local · Gemma</span>
+      </button>
+      <button class="card" data-nav="tr">
+        <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5h8M8 3v2M6 5c0 4 2 7 6 9M10 5c0 3-2 7-6 9"/><path d="m13 21 4-9 4 9M14.5 18h5"/></svg></span>
+        <span class="card-title">Translate</span>
+        <span class="card-bn" lang="bn">বাংলা অনুবাদ</span>
+        <span class="card-desc">English to plain or standard Bengali, privately or via cloud.</span>
+        <span class="tag local">Local or Cloud</span>
+      </button>
+    </nav>
+
+    <!-- Adaptive Accessibility Engine -->
+    <section class="panel adapt" aria-labelledby="adapt-title">
+      <div class="panel-head">
+        <h2 id="adapt-title">Adaptive Accessibility Engine <span class="bn" lang="bn">· এক ক্লিকে রূপান্তর</span></h2>
+        <p class="muted">Paste any message, pick how you want to receive it. The engine chains the right modules automatically.</p>
+      </div>
+      <label for="adapt-input" class="label">Message · বার্তা</label>
+      <textarea id="adapt-input" rows="4" placeholder="e.g. Due to heavy rainfall, residents of Ward 5 must evacuate to the cyclone shelter before 6 PM. Avoid the flooded main road."></textarea>
+      <fieldset class="goals">
+        <legend class="label">I want it as · আমি চাই</legend>
+        <label class="chip"><input type="radio" name="goal" value="bn_text" checked> Bengali text <span lang="bn">বাংলা লেখা</span></label>
+        <label class="chip"><input type="radio" name="goal" value="bn_audio"> Bengali audio <span lang="bn">বাংলায় শুনুন</span></label>
+        <label class="chip"><input type="radio" name="goal" value="short_alert"> Short alert <span lang="bn">সংক্ষিপ্ত সতর্কতা</span></label>
+        <label class="chip"><input type="radio" name="goal" value="short_alert_audio"> Short alert + audio</label>
+      </fieldset>
+      <div class="row">
+        <button class="btn primary" id="adapt-run">Adapt · রূপান্তর করুন</button>
+        <span class="muted small">Runs on local Gemma. Nothing leaves this computer.</span>
+      </div>
+      <div id="adapt-out" class="result" hidden></div>
+    </section>
+
+    <section class="panel how" aria-labelledby="privacy-title">
+      <h2 id="privacy-title">Where your data goes</h2>
+      <ul class="privacy-list">
+        <li><span class="tag local">Local</span> Smart SMS, private translation and the adapt engine run on <strong>Gemma via Ollama on this computer</strong>.</li>
+        <li><span class="tag cloud">Cloud</span> Speech-to-text, cloud translation and cloud voice use <strong>Google Gemini</strong>, only after you tick the consent box.</li>
+        <li><span class="tag neutral">Never</span> No silent fallback from local to cloud. No messages or audio are stored.</li>
+      </ul>
+    </section>
+  </section>
+
+  <!-- ============ MODULE 01: SPEECH TO TEXT ============ -->
+  <section id="view-stt" class="view" hidden aria-labelledby="stt-title">
+    <div class="view-head">
+      <button class="btn ghost back" data-nav="home">← Back · ফিরে যান</button>
+      <h1 id="stt-title">Speak to Text <span class="bn" lang="bn">· কথা থেকে লেখা</span></h1>
+      <span class="tag cloud">Cloud · Gemini</span>
+    </div>
+
+    <div class="consent" role="note">
+      <label class="check"><input type="checkbox" class="cloud-consent"> <span><strong>I agree to send this audio to Google Gemini for transcription.</strong> <span lang="bn">ট্রান্সক্রিপশনের জন্য অডিও Google Gemini-তে পাঠাতে আমি সম্মত।</span> Audio is not stored by NoBarrier-AI.</span></label>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>1 · Record or upload</h2>
+        <div class="recorder">
+          <button class="btn primary big" id="rec-btn" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg>
+            <span id="rec-label">Start recording · রেকর্ড শুরু</span>
+          </button>
+          <div class="timer" aria-live="off"><span id="rec-time">00:00</span> / 01:00</div>
+          <div class="level" aria-hidden="true"><span id="rec-level"></span></div>
+        </div>
+        <p class="muted small">Short clips up to 60 seconds. Or upload a file:</p>
+        <label class="label" for="audio-file">Audio file (WAV, MP3, OGG, FLAC, M4A, WEBM · max 10 MB)</label>
+        <input type="file" id="audio-file" accept="audio/*">
+        <audio id="audio-preview" controls hidden></audio>
+
+        <div class="opts">
+          <label class="label" for="stt-lang">Language · ভাষা</label>
+          <select id="stt-lang">
+            <option value="auto">Auto-detect · স্বয়ংক্রিয়</option>
+            <option value="bn">Bengali · বাংলা</option>
+            <option value="en">English</option>
+          </select>
+          <label class="check"><input type="checkbox" id="stt-normalize"> Regional Bengali → standard Bengali <span lang="bn">(আঞ্চলিক → প্রমিত)</span> <span class="muted small">experimental</span></label>
+        </div>
+        <button class="btn primary" id="stt-run" disabled>Transcribe · লেখায় রূপান্তর</button>
+      </div>
+
+      <div class="panel">
+        <h2>2 · Read and edit</h2>
+        <label class="label" for="stt-out">Transcription (editable) · লিখিত রূপ</label>
+        <textarea id="stt-out" rows="8" lang="bn" placeholder="Your transcription appears here."></textarea>
+        <div id="stt-meta" class="meta"></div>
+        <div id="stt-norm-wrap" hidden>
+          <label class="label" for="stt-norm">Standard Bengali · প্রমিত বাংলা</label>
+          <textarea id="stt-norm" rows="4" lang="bn"></textarea>
+        </div>
+        <div class="actions" data-source="stt-out">
+          <button class="btn" data-act="copy">Copy · কপি</button>
+          <button class="btn" data-act="speak">Read aloud · শুনুন</button>
+          <button class="btn" data-act="send" data-to="tr">→ Translate</button>
+          <button class="btn" data-act="send" data-to="sms">→ Smart SMS</button>
+          <button class="btn" data-act="send" data-to="tts">→ Voice</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODULE 02: TEXT TO SPEECH ============ -->
+  <section id="view-tts" class="view" hidden aria-labelledby="tts-title">
+    <div class="view-head">
+      <button class="btn ghost back" data-nav="home">← Back · ফিরে যান</button>
+      <h1 id="tts-title">Text to Voice <span class="bn" lang="bn">· লেখা থেকে কথা</span></h1>
+      <span class="tag local">On device</span>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <h2>Quick phrases · দ্রুত বাক্য</h2>
+        <p class="muted small">Tap to speak immediately. For people who cannot speak.</p>
+        <div class="phrases" id="phrases" lang="bn"></div>
+      </div>
+
+      <div class="panel">
+        <label class="label" for="tts-text">Your message · আপনার বার্তা</label>
+        <textarea id="tts-text" rows="6" lang="bn" placeholder="আমি আপনার সাথে যোগাযোগ করতে চাই।"></textarea>
+        <div class="opts row wrap-row">
+          <div>
+            <label class="label" for="tts-lang">Language · ভাষা</label>
+            <select id="tts-lang">
+              <option value="auto">Auto</option>
+              <option value="bn">Bengali · বাংলা</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div>
+            <label class="label" for="tts-rate">Speed · গতি <output id="tts-rate-val" for="tts-rate">1.0×</output></label>
+            <input type="range" id="tts-rate" min="0.5" max="1.5" step="0.1" value="1">
+          </div>
+        </div>
+        <div class="row wrap-row">
+          <button class="btn primary big" id="tts-speak">▶ Speak · বলুন</button>
+          <button class="btn" id="tts-pause">❚❚ Pause</button>
+          <button class="btn" id="tts-resume">▶ Resume</button>
+          <button class="btn" id="tts-stop">■ Stop</button>
+        </div>
+        <p id="voice-info" class="meta"></p>
+
+        <details class="cloud-voice">
+          <summary>Cloud voice (Gemini TTS) · ক্লাউড ভয়েস</summary>
+          <p class="muted small">Use this if your device has no Bengali voice. Your text is sent to Google Gemini.</p>
+          <label class="check"><input type="checkbox" class="cloud-consent"> I agree to send this text to Google Gemini. <span lang="bn">আমি সম্মত।</span></label>
+          <button class="btn" id="tts-cloud">Generate cloud voice</button>
+          <audio id="tts-audio" controls hidden></audio>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODULE 03: SMART SMS ============ -->
+  <section id="view-sms" class="view" hidden aria-labelledby="sms-title">
+    <div class="view-head">
+      <button class="btn ghost back" data-nav="home">← Back · ফিরে যান</button>
+      <h1 id="sms-title">Smart SMS <span class="bn" lang="bn">· সহজ বার্তা</span></h1>
+      <span class="tag local">Local · Gemma</span>
+    </div>
+
+    <div class="panel">
+      <fieldset class="goals">
+        <legend class="label">Mode · ধরন</legend>
+        <label class="chip"><input type="radio" name="sms-mode" value="general" checked> Telecom SMS <span lang="bn">সাধারণ বার্তা</span></label>
+        <label class="chip"><input type="radio" name="sms-mode" value="emergency"> Emergency <span lang="bn">জরুরি বার্তা</span></label>
+      </fieldset>
+      <label class="label" for="sms-in">Original message · মূল বার্তা</label>
+      <textarea id="sms-in" rows="5"></textarea>
+      <div class="row wrap-row">
+        <button class="btn ghost small-btn" data-sample="telecom">Sample: telecom</button>
+        <button class="btn ghost small-btn" data-sample="emergency">Sample: flood alert</button>
+        <label class="inline">Output · আউটপুট
+          <select id="sms-lang"><option value="bn">Bengali · বাংলা</option><option value="en">English</option></select>
+        </label>
+        <button class="btn primary" id="sms-run">Simplify · সহজ করুন</button>
+      </div>
+      <p class="muted small">Processed only by Gemma on this computer. No cloud request is made.</p>
+    </div>
+
+    <div id="sms-result" hidden>
+      <div class="grid2">
+        <div class="panel">
+          <h2>Original · মূল</h2>
+          <p id="sms-orig" class="textbox"></p>
+        </div>
+        <div class="panel">
+          <h2>Simplified · সহজ রূপ <span id="sms-urgency"></span></h2>
+          <label class="label sr-only" for="sms-out">Simplified message (editable)</label>
+          <textarea id="sms-out" rows="5" lang="bn"></textarea>
+          <p class="muted small">Review and edit before sharing. AI-generated; not verified by any emergency authority.</p>
+          <div class="actions" data-source="sms-out">
+            <button class="btn" data-act="copy">Copy · কপি</button>
+            <button class="btn" data-act="speak">Read aloud · শুনুন</button>
+            <button class="btn" data-act="send" data-to="tts">→ Voice</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <h2>Key facts · মূল তথ্য</h2>
+          <dl id="sms-fields" class="fields"></dl>
+          <div id="sms-check" class="check-box"></div>
+        </div>
+        <div class="panel">
+          <h2>Payload size · বার্তার আকার</h2>
+          <div id="sms-chart" class="chart" role="img"></div>
+          <dl id="sms-metrics" class="fields compact"></dl>
+          <p id="sms-metric-note" class="muted small"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODULE 04: TRANSLATE ============ -->
+  <section id="view-tr" class="view" hidden aria-labelledby="tr-title">
+    <div class="view-head">
+      <button class="btn ghost back" data-nav="home">← Back · ফিরে যান</button>
+      <h1 id="tr-title">Translate <span class="bn" lang="bn">· বাংলা অনুবাদ</span></h1>
+    </div>
+
+    <div class="panel">
+      <div class="row wrap-row">
+        <fieldset class="goals">
+          <legend class="label">Engine · ইঞ্জিন</legend>
+          <label class="chip"><input type="radio" name="tr-engine" value="local" checked> Private (local Gemma) <span lang="bn">ব্যক্তিগত</span></label>
+          <label class="chip"><input type="radio" name="tr-engine" value="cloud"> Cloud (Gemini) <span lang="bn">ক্লাউড</span></label>
+        </fieldset>
+        <fieldset class="goals">
+          <legend class="label">Style · ভাষার ধরন</legend>
+          <label class="chip"><input type="radio" name="tr-style" value="simple" checked> Simple everyday <span lang="bn">সহজ</span></label>
+          <label class="chip"><input type="radio" name="tr-style" value="standard"> Standard <span lang="bn">প্রমিত</span></label>
+        </fieldset>
+      </div>
+      <div class="consent" id="tr-consent" hidden>
+        <label class="check"><input type="checkbox" class="cloud-consent"> <span><strong>I agree to send this text to Google Gemini.</strong> <span lang="bn">আমি সম্মত।</span> For sensitive messages, use Private mode.</span></label>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <label class="label" for="tr-in">English · ইংরেজি</label>
+        <textarea id="tr-in" rows="7" lang="en" placeholder="Your internet balance will expire tomorrow."></textarea>
+        <button class="btn primary" id="tr-run">Translate · অনুবাদ করুন</button>
+      </div>
+      <div class="panel">
+        <label class="label" for="tr-out">Bengali · বাংলা</label>
+        <textarea id="tr-out" rows="7" lang="bn"></textarea>
+        <div id="tr-meta" class="meta"></div>
+        <div class="actions" data-source="tr-out">
+          <button class="btn" data-act="copy">Copy · কপি</button>
+          <button class="btn" data-act="speak">Read aloud · শুনুন</button>
+          <button class="btn" data-act="send" data-to="sms">→ Smart SMS</button>
+          <button class="btn" data-act="send" data-to="tts">→ Voice</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ SETTINGS ============ -->
+<dialog id="settings" aria-labelledby="settings-title">
+  <form method="dialog" class="settings-form">
+    <h2 id="settings-title">Accessibility settings · সেটিংস</h2>
+    <label class="label" for="set-font">Text size · লেখার আকার <output id="set-font-val">100%</output></label>
+    <input type="range" id="set-font" min="90" max="160" step="10" value="100">
+    <fieldset class="goals">
+      <legend class="label">Theme · থিম</legend>
+      <label class="chip"><input type="radio" name="theme" value="light" checked> Light · আলো</label>
+      <label class="chip"><input type="radio" name="theme" value="dark"> Dark · অন্ধকার</label>
+      <label class="chip"><input type="radio" name="theme" value="contrast"> High contrast · উচ্চ কনট্রাস্ট</label>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="set-autoread"> Read results aloud automatically · ফলাফল নিজে থেকে পড়ে শোনাবে</label>
+    <label class="check"><input type="checkbox" id="set-motion"> Reduce motion · অ্যানিমেশন কমান</label>
+    <p class="muted small">Keyboard: Tab to move, Enter/Space to press, Esc to close. Shortcuts: Alt+1…4 open modules, Alt+0 home.</p>
+    <button class="btn primary" value="close">Done · ঠিক আছে</button>
+  </form>
+</dialog>
+
+<footer class="wrap footer">
+  <p>NoBarrier-AI · GDG DevFest Hackathon · Telecommunication. An accessible communication toolkit, not an official emergency broadcast service.</p>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
