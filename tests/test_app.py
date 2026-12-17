@@ -79,6 +79,34 @@ def test_plan_adaptation_rules():
     assert plan_adaptation("আমি ভালো আছি।", "bn_text") == []
 
 
+def test_output_issues_rules():
+    from services.accessibility_engine import output_issues, safety_urgency
+    # Bengali danda is NOT a foreign script; clean Bengali output has no issues
+    assert output_issues("Your internet balance will expire tomorrow.",
+                         "আপনার ইন্টারনেট ব্যালেন্সের মেয়াদ আগামীকাল শেষ হবে।", "bn") == []
+    # AM/PM flip is caught even though the digit matches
+    assert any("morning" in i for i in output_issues("Evacuate before 6 PM", "সকাল ৬টার আগে সরে যান", "bn"))
+    assert output_issues("Evacuate before 6 PM", "সন্ধ্যা ৬টার আগে সরে যান", "bn") == []
+    # foreign script, leftover English, wrong language, invented number
+    assert any("other scripts" in i for i in output_issues("Ward 5", "ওয়ার드 5", "bn"))
+    assert any("residents" in i for i in output_issues("Ward 5", "ওয়ার্ড 5-এর residents", "bn"))
+    assert any("Bengali" in i for i in output_issues("Ward 5", "Go to ward 5", "bn"))
+    assert any("NOT in the message" in i for i in output_issues("Tk 149", "1149 টাকা", "bn"))
+    # rule-based urgency floor
+    assert safety_urgency("Evacuate to the shelter now", "INFO") == "CRITICAL"
+    assert safety_urgency("Network maintenance tonight", "INFO") == "INFO"
+
+
+def test_simplify_retries_once_on_issues(no_cloud):
+    from services import simplification
+    bad = {"simplified_text": "Your pack is on.", "main_message": "x"}
+    good = {"simplified_text": "আপনার 5GB প্যাক চালু, মূল্য 149 টাকা, মেয়াদ 7 দিন।", "main_message": "x"}
+    with mock.patch.object(ollama_service, "chat_json", side_effect=[bad, good]) as m:
+        r = simplification.simplify(TELECOM, "general", "bn")
+    assert m.call_count == 2 and r["retried"] is True
+    assert r["output"] == good["simplified_text"] and r["quality_issues"] == []
+
+
 # ------------------------------------------------------------ routes
 def test_index_and_health(client):
     assert client.get("/").status_code == 200

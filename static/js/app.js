@@ -404,13 +404,22 @@
   }
 
   function renderFactCheck(box, fc) {
-    box.replaceChildren();
+    clearMsg(box);
     if (!fc.numbers_in_original.length) return;
     if (fc.ok) { showMsg(box, "ok", `All numbers kept: ${fc.numbers_in_original.join(", ")}`); return; }
     const parts = [];
     if (fc.missing_numbers.length) parts.push(`missing from output: ${fc.missing_numbers.join(", ")}`);
     if (fc.unexpected_numbers.length) parts.push(`not in original: ${fc.unexpected_numbers.join(", ")}`);
     showMsg(box, "warn", `Numbers ${parts.join("; ")}. Please review before sharing.`);
+  }
+
+  function renderQuality(box, issues) {
+    if (!issues || !issues.length) return;
+    const a = el("div", "alert warn");
+    a.dataset.msg = "1"; a.setAttribute("role", "status");
+    a.appendChild(el("span", "", "The local model's answer may contain mistakes. Please review: "));
+    const ul = el("ul"); issues.forEach((i) => ul.appendChild(el("li", "", i))); a.appendChild(ul);
+    box.appendChild(a);
   }
 
   $("#sms-run").addEventListener("click", (e) => withBusy(e.currentTarget, async () => {
@@ -428,6 +437,7 @@
       if (r.fields.urgency) urg.appendChild(el("span", `urg ${r.fields.urgency}`, r.fields.urgency));
       renderFields($("#sms-fields"), r.fields);
       renderFactCheck($("#sms-check"), r.fact_check);
+      renderQuality($("#sms-check"), r.quality_issues);
       renderChart($("#sms-chart"), r.metrics);
       renderMetrics($("#sms-metrics"), r.metrics);
       $("#sms-metric-note").textContent = `${r.metrics.note || "Same language: a fair semantic-compression comparison."} Processed locally by ${r.model} in ${(r.latency_ms / 1000).toFixed(1)} s.`;
@@ -453,6 +463,7 @@
       $("#tr-out").value = r.translation;
       $("#tr-meta").textContent = `${engine === "local" ? "🔒 Private · local Gemma" : "☁ Cloud · Gemini"} · ${r.style} · ${(r.latency_ms / 1000).toFixed(1)} s`;
       if (!r.fact_check.ok && r.fact_check.numbers_in_original.length) renderFactCheck(panel, r.fact_check);
+      renderQuality(panel, r.quality_issues);
       announce("Translation ready. " + r.translation);
       if (prefs.autoread) speak(r.translation, "bn");
     } catch (err) { showMsg(panel, "error", err.message); }
@@ -479,6 +490,7 @@
       const m = r.metrics;
       out.appendChild(el("p", "muted small", `${m.label}: ${m.original_bytes} → ${m.output_bytes} bytes (${m.reduction_percent}% ${m.reduction_percent >= 0 ? "smaller" : "larger"}). Local processing, ${(r.latency_ms / 1000).toFixed(1)} s.`));
       if (r.fact_check && !r.fact_check.ok) renderFactCheck(out, r.fact_check);
+      renderQuality(out, r.quality_issues);
       const acts = el("div", "actions"); acts.dataset.source = "adapt-hidden";
       let hidden = $("#adapt-hidden");
       if (!hidden) { hidden = el("textarea"); hidden.id = "adapt-hidden"; hidden.hidden = true; document.body.appendChild(hidden); }

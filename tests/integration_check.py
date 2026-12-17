@@ -36,8 +36,10 @@ for name, fn in CASES:
         dt = time.perf_counter() - t0
         passed += 1
         print(f"\n=== {name}: OK in {dt:.1f}s")
-        print(json.dumps({k: r[k] for k in r if k in ("output", "translation", "fields", "metrics", "fact_check")},
-                         ensure_ascii=False, indent=2))
+        print(json.dumps({k: r[k] for k in r if k in ("output", "translation", "fields", "fact_check", "quality_issues", "retried")}, ensure_ascii=False, indent=2))
+        m = r.get("metrics")
+        if m:
+            print(f"payload: {m['original_bytes']} -> {m['output_bytes']} bytes ({m['reduction_percent']}%, {m['label']})")
     except ServiceError as e:
         print(f"\n=== {name}: FAILED ({e.code}) {e.message}")
 print(f"\n{passed}/{len(CASES)} cases returned a result. Check outputs manually for correctness.")

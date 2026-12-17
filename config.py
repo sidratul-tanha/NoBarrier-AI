@@ -19,8 +19,11 @@ class Config:
     GEMINI_TEXT_MODEL = os.getenv("GEMINI_TEXT_MODEL", "gemini-3.8-flash").strip()
     GEMINI_AUDIO_MODEL = os.getenv("GEMINI_AUDIO_MODEL", "gemini-3.8-flash").strip()
     GEMINI_TTS_MODEL = os.getenv("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts").strip()
+    # Tried once (still cloud, same consent) if the main model is overloaded (503) or times out.
+    GEMINI_FALLBACK_MODEL = os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite").strip()
+    GEMINI_API_VERSION = os.getenv("GEMINI_API_VERSION", "v1beta").strip()  # TTS models are v1beta-only
     GEMINI_TTS_VOICE = os.getenv("GEMINI_TTS_VOICE", "Kore").strip()
-    GEMINI_TIMEOUT_S = _int("GEMINI_TIMEOUT_S", 60)
+    GEMINI_TIMEOUT_S = _int("GEMINI_TIMEOUT_S", 30)
 
     # Local AI (Gemma via Ollama)
     OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")

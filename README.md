@@ -89,6 +89,8 @@ copy .env.example .env
 | `GEMINI_API_KEY` | (empty) | Cloud features. Stays on the server only. |
 | `GEMINI_TEXT_MODEL` / `GEMINI_AUDIO_MODEL` | `gemini-3.8-flash` | Translation / transcription |
 | `GEMINI_TTS_MODEL` | `gemini-3.8-flash-tts` | Cloud voice |
+| `GEMINI_FALLBACK_MODEL` | `gemini-3.5-flash-lite` | Tried once if the main model is busy or times out (still cloud, same consent) |
+| `GEMINI_API_VERSION` | `v1beta` | Required for TTS models |
 | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Local AI |
 | `OLLAMA_MODEL` | `gemma3:1b` | Any installed Gemma model |
 | `OLLAMA_NUM_CTX` | `2048` | A small context keeps RAM use low |
@@ -135,7 +137,7 @@ All endpoints return JSON `{ "ok": true, ... }` or `{ "ok": false, "error": "...
 ## 9. Tests
 
 ```
-.venv\Scripts\python -m pytest -q tests            # 19 automated tests (AI calls mocked)
+.venv\Scripts\python -m pytest -q tests            # 21 automated tests (AI calls mocked)
 .venv\Scripts\python tests\integration_check.py    # live Ollama test cases
 .venv\Scripts\python tests\integration_check.py --cloud   # also live Gemini
 ```

@@ -157,12 +157,13 @@ def api_adapt():
         if step == "translate":
             r = translation.translate(current, "simple", engine)
             current = r["translation"]
+            extra["quality_issues"] = r["quality_issues"]
             trace.append({"step": "translate", "engine": engine})
         elif step in ("simplify_emergency", "simplify_general"):
             mode = "emergency" if step == "simplify_emergency" else "general"
             r = simplification.simplify(current, mode, "bn")
             current = r["output"]
-            extra = {"fields": r["fields"], "fact_check": r["fact_check"]}
+            extra = {"fields": r["fields"], "fact_check": r["fact_check"], "quality_issues": r["quality_issues"]}
             trace.append({"step": f"simplify ({mode})", "engine": "local"})
         elif step == "speak":
             trace.append({"step": "speak", "engine": "browser (or cloud voice with consent)"})

@@ -31,7 +31,8 @@ def _get_client():
         from google.genai import types
         _client = genai.Client(
             api_key=Config.GEMINI_API_KEY,
-            http_options=types.HttpOptions(timeout=Config.GEMINI_TIMEOUT_S * 1000),
+            http_options=types.HttpOptions(api_version=Config.GEMINI_API_VERSION,
+                                           timeout=Config.GEMINI_TIMEOUT_S * 1000),
         )
     return _client
 
@@ -48,9 +49,13 @@ def _map_error(exc: Exception) -> ServiceError:
     if code == 404 or "not found" in text:
         return ServiceError("The configured Gemini model is not available. Check the model names in .env.",
                             502, "gemini_model")
+    if (isinstance(code, int) and 500 <= code < 600) or "unavailable" in text or "high demand" in text \
+            or "overloaded" in text:
+        return ServiceError("Gemini is busy or having a server problem. Please try again in a moment.",
+                            503, "gemini_busy")
     if code == 429 or "quota" in text or "rate" in text:
         return ServiceError("Gemini quota or rate limit reached. Please wait and try again.", 429, "gemini_quota")
-    if "timeout" in text or "timed out" in text:
+    if "timeout" in text or "timed out" in text or "timeout" in type(exc).__name__.lower():
         return ServiceError("Gemini did not respond in time. Please try again.", 504, "gemini_timeout")
     if "connect" in text or "network" in text or "resolve" in text:
         return ServiceError("Could not reach Gemini. Check the internet connection.", 503, "gemini_network")
@@ -70,22 +75,37 @@ def _parse_json(text: str) -> dict:
 
 
 def generate_json(prompt: str, system: str, model: str | None = None, parts: list | None = None) -> dict:
-    """Run a prompt (optionally with media parts) and return a JSON object."""
+    """Run a prompt (optionally with media parts) and return a JSON object.
+
+    If the main model is busy or times out, the configured cloud fallback model is tried once.
+    """
     from google.genai import types
     client = _get_client()
-    try:
-        resp = client.models.generate_content(
-            model=model or Config.GEMINI_TEXT_MODEL,
-            contents=(parts or []) + [prompt],
-            config=types.GenerateContentConfig(
-                system_instruction=system,
-                temperature=0.1,
-                response_mime_type="application/json",
-            ),
-        )
-    except Exception as exc:  # noqa: BLE001 - mapped to a safe message
-        raise _map_error(exc) from None
-    return _parse_json(resp.text)
+    primary = model or Config.GEMINI_TEXT_MODEL
+    candidates = [primary] + ([Config.GEMINI_FALLBACK_MODEL]
+                              if Config.GEMINI_FALLBACK_MODEL and Config.GEMINI_FALLBACK_MODEL != primary else [])
+    last = None
+    for name in candidates:
+        try:
+            resp = client.models.generate_content(
+                model=name,
+                contents=(parts or []) + [prompt],
+                config=types.GenerateContentConfig(
+                    system_instruction=system,
+                    temperature=0.1,
+                    response_mime_type="application/json",
+                ),
+            )
+        except Exception as exc:  # noqa: BLE001 - mapped to a safe message
+            last = _map_error(exc)
+            if last.code in ("gemini_busy", "gemini_timeout"):
+                log.info("Gemini model busy, trying fallback")
+                continue
+            raise last from None
+        data = _parse_json(resp.text)
+        data["_model"] = name
+        return data
+    raise last
 
 
 def audio_part(data: bytes, mime_type: str):
@@ -110,7 +130,7 @@ def synthesize_speech(text: str) -> bytes:
     try:
         resp = client.models.generate_content(
             model=Config.GEMINI_TTS_MODEL,
-            contents=f"Read this aloud clearly and calmly, in its own language:\n{text}",
+            contents=text,  # text only: any instruction prefix would be spoken aloud
             config=types.GenerateContentConfig(
                 response_modalities=["AUDIO"],
                 speech_config=types.SpeechConfig(

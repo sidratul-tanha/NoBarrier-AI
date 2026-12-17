@@ -46,5 +46,5 @@ def transcribe(audio: bytes, mime_type: str, language: str = "auto", normalize: 
         "normalized": (str(normalized).strip() or None) if normalized else None,
         "uncertain": [str(u) for u in uncertain][:20],
         "engine": "cloud",
-        "model": Config.GEMINI_AUDIO_MODEL,
+        "model": data.get("_model", Config.GEMINI_AUDIO_MODEL),
     }

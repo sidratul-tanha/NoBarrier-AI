@@ -71,6 +71,70 @@ def fact_check(original: str, output: str) -> dict:
     }
 
 
+_LATIN_WORD = re.compile(r"[A-Za-z][A-Za-z'-]+")
+# Units / codes that are normal to keep in Latin script inside Bengali text
+_ALLOWED_LATIN = {"gb", "mb", "kb", "bdt", "tk", "sms", "pm", "am", "km", "ussd", "pin", "otp", "sim",
+                  "id", "mms", "app", "wifi", "wi-fi", "internet"}
+
+
+def leftover_english(text: str) -> list[str]:
+    """English words left untranslated in a Bengali output (ignoring common units/codes)."""
+    return [w for w in _LATIN_WORD.findall(text or "") if w.lower() not in _ALLOWED_LATIN]
+
+
+def output_issues(original: str, output: str, want_lang: str) -> list[str]:
+    """Problems worth one automatic retry: wrong language, dropped numbers, untranslated words."""
+    issues = []
+    if want_lang == "bn" and detect_language(output) != "bn":
+        issues.append("The answer must be written in Bengali (Bangla script), not English.")
+    if want_lang == "bn":
+        left = leftover_english(output)
+        if left:
+            issues.append("Translate these English words into Bengali: " + ", ".join(sorted(set(left))[:10]) + ".")
+    foreign = sorted(set(_FOREIGN_SCRIPT.findall(output or "")))
+    if foreign:
+        issues.append("Remove characters from other scripts (" + " ".join(foreign[:8]) + "). Use only Bengali script.")
+    issues.extend(time_of_day_issues(original, output))
+    fc = fact_check(original, output)
+    if fc["missing_numbers"]:
+        issues.append("These numbers from the message are missing and must be included exactly: "
+                      + ", ".join(fc["missing_numbers"]) + ".")
+    if fc["unexpected_numbers"]:
+        issues.append("These numbers are NOT in the message and must be removed or corrected: "
+                      + ", ".join(fc["unexpected_numbers"]) + ". Copy numbers exactly using digits 0-9.")
+    return issues
+
+
+# Anything that is not Bengali, Latin, digits, whitespace, common punctuation or the danda (U+0964/0965,
+# which Unicode places in the Devanagari block but Bengali uses) is a script leak (e.g. Hindi, Korean).
+_FOREIGN_SCRIPT = re.compile(r"[^\u0980-\u09FF\u0964\u0965\u0000-\u024F\u2000-\u206F\u20B9\u09F3\s]")
+
+_PM_EN = re.compile(r"\b(p\.?m\.?|evening|night|afternoon|tonight)\b", re.IGNORECASE)
+_AM_EN = re.compile(r"\b(a\.?m\.?|morning|dawn)\b", re.IGNORECASE)
+_PM_BN = re.compile(r"বিকাল|বিকেল|সন্ধ্যা|রাত|\bPM\b", re.IGNORECASE)
+_AM_BN = re.compile(r"সকাল|ভোর|\bAM\b", re.IGNORECASE)
+
+
+def time_of_day_issues(original: str, output: str) -> list[str]:
+    """Catch AM/PM flips (e.g. '6 PM' -> 'সকাল ৬টা'), which number checks cannot see."""
+    o, n = original or "", output or ""
+    if _PM_EN.search(o) and not _AM_EN.search(o) and _AM_BN.search(n) and not _PM_BN.search(n):
+        return ["The message says PM/evening, but your answer says morning (সকাল/ভোর). Use বিকাল/সন্ধ্যা/রাত or PM."]
+    if _AM_EN.search(o) and not _PM_EN.search(o) and _PM_BN.search(n) and not _AM_BN.search(n):
+        return ["The message says AM/morning, but your answer says evening/night. Use সকাল/ভোর or AM."]
+    return []
+
+# Rule-based safety floor: these signals always mean CRITICAL, whatever the model says.
+_CRITICAL_SIGNALS = re.compile(
+    r"evacuat|shelter|tsunami|life[- ]threatening|danger signal|great danger|"
+    r"আশ্রয়কেন্দ্র|সরে যান|বিপদ সংকেত|মহাবিপদ", re.IGNORECASE)
+
+
+def safety_urgency(original: str, model_urgency: str) -> str:
+    """Never let the model downgrade an evacuation-type message below CRITICAL."""
+    return "CRITICAL" if _CRITICAL_SIGNALS.search(original or "") else model_urgency
+
+
 def plan_adaptation(text: str, goal: str) -> list[str]:
     """Decide which module steps turn `text` into the user's preferred form.
 
